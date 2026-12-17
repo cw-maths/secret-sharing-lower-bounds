@@ -8,6 +8,14 @@ share entropy grows faster than any constant times $n$**. A second explicit fami
 also forces superquadratic entropy in the full vector of shares and in the dealer's
 randomness.
 
+For a fair bit, [Csirmaz](https://doi.org/10.1007/s001459900029) showed that
+some access structures force at least one share to have entropy $\Omega(n/\log n)$
+bits. [Williamson](https://arxiv.org/abs/2608.17047) raised the lower bound to
+$\Omega(n)$ even for the average share, reaching the limit of what Shannon
+inequalities alone can prove up to constant factors. The proof here goes beyond
+that limit by analysing how the same keys must support many different choices
+of which pairs can recover the secret given a public message.
+
 [Mathematical statements](docs/STATEMENTS.md) · [Lean theorems](MainTheorems.lean) · [Proof overview](docs/PROOF_OVERVIEW.md) · [Verification](docs/VERIFICATION.md)
 
 ## Results
