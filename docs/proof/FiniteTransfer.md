@@ -1,0 +1,61 @@
+# From physical shares to finite experiments
+
+[Physical reduction](PhysicalReduction.md) · [Likelihood approximation](Likelihoods.md) · [Array obstruction](FiniteArray.md)
+
+[LowerBound.lean](../../UniversalClique/LowerBound.lean) establishes [ChannelExtraction](../../UniversalClique/ChannelExtraction.lean) via [one common randomized map](SplitDecoder.md#closing-the-transfer) from these finite experiments to the arrays in the obstruction. The same file derives the transfer, the obstruction and both physical lower bounds.
+
+## A short path through the statements
+
+### 1. Which observations survive compression?
+
+[FiniteSetup.Accurate](../../UniversalClique/FiniteSetup.lean) describes a law on the secret bit, public observation, all keys and all messages. The bit stays fair. All keys together with the public observation remain private. One target key together with the message, public observation and *all* outsiders remains private. Every target pair uses its two keys, the same public observation and that target's message. A common good event certifies simultaneous decoding. Decoders cannot see the event or the secret.
+
+[Compression.finite_setup](../../UniversalClique/CompressSetup.lean) proves that any setup satisfying the original hypotheses and having price $C$ yields such a finite setup for every $\delta>0$. The good event has probability at least $1-\delta$. Every price is at most $C+2\delta$ bits.
+
+The proof chooses a finite set of dealer outcomes whose complement has both probability and total entropy contribution at most $\delta$. For each observable separately, retain each value seen on this set and use one extra symbol for every other value. This is deterministic postprocessing, so every original private view stays private. Any recorded value seen on the finite set has exactly its original preimage. This applies to tuples too. [EntropyCore](../../UniversalClique/EntropyCore.lean) shows that each observed entropy decreases by at most the entropy of the omitted atoms. In the four-entropy formula for conditional mutual information only the two subtracted terms can raise the price. No uniform bound on the size of this finite alphabet is needed.
+
+### 2. Why does the likelihood theorem apply?
+
+Fix $t\ge 3$, a price bound and a prediction error. [design_for_keys](../../UniversalClique/SetupScores.lean) chooses the roles and the finite rounding grid before the number of keys or key alphabet is known. [sampled_native](../../UniversalClique/SampledExperiment.lean) constructs the two laws used by the [likelihood approximation](Likelihoods.md).
+
+- Sample an injection of the roles into the keys uniformly and include it in the public tag. Relabeling the roles permutes these injections. This supplies symmetry even for highly asymmetric key distributions.
+- The native distribution uses the actual joint keys. The reference draws the individual keys independently given the public observation. [ProbeProduct](../../UniversalClique/ProbeProduct.lean) proves the common conditional prediction identity by swapping coordinates between two independent draws.
+- For a selected set, [ProductDivergence](../../UniversalClique/ProductDivergence.lean) identifies the divergence from the product reference with conditional total correlation. [RawCorrelation](../../UniversalClique/RawCorrelation.lean) applies the setup price bound and converts bits to nats. [TagScores](../../UniversalClique/TagScores.lean) averages over injections.
+
+The likelihood being predicted is the one for the compressed keys. The approximation error is measured under the product reference. The number of synthetic roles and the rounding grid can be fixed independently of $\delta\le 1/2$ by using a slack of one bit in the price.
+
+### 3. Which reference works for both secret values?
+
+Read [OutsideKeys](../../UniversalClique/OutsideKeys.lean) and [OutsideComparison](../../UniversalClique/OutsideComparison.lean). Fix any target set $T$ of size $m\ge 2$ and any disjoint outside set $B$. Write $X=Y_T$, $M=M_T$ and $Z'=(Z,Y_B)$. Let $Q_s$ be the joint law of $(X,M,Z')$ given $S=s$. Form the comparison from the unconditional law by taking
+
+$$
+P(x,a,z)=\frac{\Pr[X=x,Z'=z]\Pr[M=a,Z'=z]}{\Pr[Z'=z]},
+$$
+
+with zero mass on null contexts. The two branches and the comparison have identical $(X,Z')$ marginals and identical $(M,Z')$ marginals. Singleton privacy for $(Y_i,M,Z')$ holds between the two branches. Both branches use the same pair decoder, with error at most $2\delta$ in each branch.
+
+For a finite setup of price $C'$ the verified cost bound in nats is
+
+$$
+D(Q_0\Vert P)+D(Q_1\Vert P)\le 2\ln(2)(C'm+1).
+$$
+
+[ConditionalProduct](../../UniversalClique/ConditionalProduct.lean) computes the divergence for the two coordinates $X$ and $(S,M)$ given $Z'$. Privacy of $(M,Z')$ and fairness give the same comparison in both branches by [SplitBranches](../../UniversalClique/SplitBranches.lean). Adding the bit to the message costs at most one bit.
+
+### 4. How is a single public value selected?
+
+[OutsideChannel](../../UniversalClique/OutsideChannel.lean) permits a hidden random choice of $T,B$ and a channel depending on that choice. Its inputs are the triple above. The same channel is applied to both branches and to the comparison. It may generate further randomness and forget some inputs. [MixChannel](../../UniversalClique/MixChannel.lean) bounds the output divergences even when the hidden index changes the input alphabet.
+
+The construction outputs a common public value and a finite array. [PublicTable.Fits](../../UniversalClique/PublicTable.lean) specifies three requirements.
+
+- At each retained public value the mean singleton total variation between the branches is at most $1/8$.
+- The public average of the sum of the two mean pair errors is at most $\varepsilon/4$.
+- The public average of the total variation from the comparison array to the required independent-vertex and conditionally independent-edge model is at most $\eta/4$. Its edge arms must satisfy the two no-signalling conditions.
+
+[PublicSelection](../../UniversalClique/PublicSelection.lean) then fixes one public value satisfying the required bounds simultaneously. [transfer_of_channels](../../UniversalClique/ChannelExtraction.lean) proves the original finite transfer implication with array price $8(C+2)$ for an original setup of price $C$. This handles the information accounting and the change from countable to finite records.
+
+### 5. How is the channel constructed?
+
+[The factorization guide](Factorisation.md) describes finite versions of the two decoder layers and the projected-edge estimate. Lean proves a joint TV bound for the site and pair decoder outputs under product replica sampling. Under uniform sampling of physical roles, a single depth gives the projected-edge TV estimates for a prescribed finite family of tests, with both full endpoint records retained.
+
+[The native array guide](NativeArray.md) describes how to correct both no-signalling identities exactly once the local prediction errors are controlled. [Native.split_array](../../UniversalClique/NativeSplit.lean) gives exact no-signalling kernels and arbitrary TV accuracy on the native marginal of a common outside channel. The [split decoder estimate](SplitDecoder.md) proves both decoder comparisons for a fixed outside count. The [common experiment](SplitDecoder.md#common-finite-experiment-and-replacement-histories) makes the panel and sample sizes compatible. The tolerance $\eta$ is chosen before the number of keys grows and may be arbitrarily small.

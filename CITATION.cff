@@ -1,0 +1,13 @@
+cff-version: 1.2.0
+message: "Please cite this formalisation and identify the Git commit used."
+type: software
+title: "Superlinear Lower Bounds for Secret Sharing"
+repository-code: https://github.com/cw-maths/secret-sharing-lower-bounds
+license: Apache-2.0
+authors:
+  - family-names: Williamson
+    given-names: Christopher
+abstract: >-
+  Lean 4 proofs of superlinear maximum and average share entropy and
+  superquadratic joint share entropy and dealer randomness for explicit
+  families of access structures with a uniform one-bit secret.
