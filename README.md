@@ -8,13 +8,19 @@ share entropy grows faster than any constant times $n$**. A second explicit fami
 also forces superquadratic entropy in the full vector of shares and in the dealer's
 randomness.
 
-For a fair bit, [Csirmaz](https://doi.org/10.1007/s001459900029) showed that
-some access structures force at least one share to have entropy $\Omega(n/\log n)$
-bits. [Williamson](https://arxiv.org/abs/2608.17047) raised the lower bound to
-$\Omega(n)$ even for the average share, reaching the limit of what Shannon
-inequalities alone can prove up to constant factors. The proof here goes beyond
-that limit by analysing how the same keys must support many different choices
-of which pairs can recover the secret given a public message.
+[Csirmaz](https://doi.org/10.1007/s001459900029) showed that some access
+structures force at least one share to have entropy $\Omega(n/\log n)$ times
+the secret entropy. [Williamson](https://arxiv.org/abs/2608.17047) raised this
+factor to $\Omega(n)$ even for the average share. Up to constant factors,
+this is the strongest lower bound Shannon inequalities alone can prove.
+For a single fair bit, the result here breaks that linear barrier.
+
+What if the dealer shares many bits at once?
+[Beimel and Nir (Corollary 1.4)](https://eccc.weizmann.ac.il/report/2026/213/download/#page=5)
+showed that for sufficiently long secrets, almost all access structures on $n$
+participants admit schemes in which even the largest share uses $O(n^5)$ bits
+per secret bit. Whether the explicit families here force a superlinear cost
+per secret bit for arbitrarily long secrets remains a separate question.
 
 [Mathematical statements](docs/STATEMENTS.md) · [Lean theorems](MainTheorems.lean) · [Proof overview](docs/PROOF_OVERVIEW.md) · [Verification](docs/VERIFICATION.md)
 
