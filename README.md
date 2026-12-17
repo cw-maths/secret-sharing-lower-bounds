@@ -13,7 +13,15 @@ structures force at least one share to have entropy $\Omega(n/\log n)$ times
 the secret entropy. [Williamson](https://arxiv.org/abs/2608.17047) raised this
 factor to $\Omega(n)$ even for the average share. Up to constant factors,
 this is the strongest lower bound Shannon inequalities alone can prove.
-For a single fair bit, the result here breaks that linear barrier.
+
+Could stronger information inequalities push the bound past linear?
+The [bounded-arity theorem](https://github.com/cw-maths/bounded-arity-secret-sharing#the-result)
+shows that for any fixed $r\ge 2$, even adding **all** valid homogeneous
+information inequalities on at most $r$ groups of variables leaves the linear
+barrier in place. The groups can be arbitrarily large and may overlap.
+For a single fair bit, the [proof here](docs/PROOF_OVERVIEW.md) breaks that
+barrier by exploiting the fact that a single joint distribution of the secret
+and shares must satisfy every privacy and reconstruction requirement at once.
 
 What if the dealer shares many bits at once?
 [Beimel and Nir (Corollary 1.4)](https://eccc.weizmann.ac.il/report/2026/213/download/#page=5)
