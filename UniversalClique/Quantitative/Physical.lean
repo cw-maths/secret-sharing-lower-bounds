@@ -64,4 +64,30 @@ theorem maximum_of_cutoff {A : ℕ} (cut : FiniteCutoff A) :
   have result := d.large_share c (by rw [card_people]; exact ht)
   rwa [card_people] at result
 
+/-- A single positive denominator for all sufficiently large sizes. -/
+def denominator (A : ℕ) : ℕ := A * 6144 ^ 2 + (A + 3)
+
+/-- Conditional discrete Ω bound, with the same coefficient for both claims. -/
+theorem rate_of_cutoff {A : ℕ} (cut : FiniteCutoff A) :
+    ∃ n₀ : ℕ, ∀ n ≥ n₀, ∀ d : Deal (People n), d.Perfect (family n) →
+      ↑(rate n / denominator A * n ^ 2) < d.total ∧
+      ∃ i : People n, ↑(rate n / denominator A * n) < d.cost i := by
+  obtain ⟨a,ha⟩ := total_of_cutoff cut
+  refine ⟨max a (threshold (denominator A) + 1), ?_⟩
+  intro n hn d hd
+  have hr : denominator A ≤ rate n := rate_ge (by omega)
+  let c := rate n / denominator A
+  have hpos : 1 ≤ c := Nat.div_pos hr (by unfold denominator; omega)
+  have hc : A * (c * 6144 ^ 2 + 1) + 2 < rate n := by
+    have h := Nat.mul_le_mul_left (A+3) hpos
+    calc
+      _ < denominator A * c := by
+        unfold denominator
+        nlinarith only [h]
+      _ ≤ rate n := Nat.mul_div_le _ _
+  have ht := ha n (by omega) n (by omega) c hc d hd
+  refine ⟨ht, ?_⟩
+  have result := d.large_share c (by rw [card_people]; exact ht)
+  rwa [card_people] at result
+
 end UniversalClique.Quantitative
