@@ -116,6 +116,42 @@ denominator. Its quantifiers allow the coefficient to depend on n.
    packing, layers and posterior transfer. No decoder depth is set equal
    to the evolving native scale.
 
+## Checked quantitative inputs
+
+The branch has completed steps 1 and 2 below. These refinements use slightly
+different numerical choices from the paper audit above.
+
+* [Array.lean](../UniversalClique/Quantitative/Array.lean) proves
+  `array_obstruction`. When the two KL divergences sum to at most $Cm$ nats
+  and the average singleton discrepancy is at most $1/4$, an array on
+  $m\ge\exp(480(C+1))$ sites has positive decoding error in some branch.
+  [ArrayParameters.lean](../UniversalClique/Quantitative/ArrayParameters.lean)
+  uses $K=\exp(32(C+1))$, $R_0=\lceil K^5\rceil$ and $m\ge K^{15}$.
+  The conclusion requires the trimming argument to produce zero decoding
+  error. It supplies no positive uniform error margin.
+* [Dyadic.lean](../UniversalClique/Quantitative/Dyadic.lean) proves that
+  the mark $\lfloor 2^j\min(x,2^j)\rfloor$ is at most $2^{2j}$ and
+  determines every coarser mark. The proof rounds raw scores before
+  normalising, allowing an arbitrary real likelihood cutoff.
+* [Predictor.lean](../UniversalClique/Quantitative/Predictor.lean) proves
+  `native_predictor` for the existing `FiniteScore.Native` hypotheses.
+  It gives one nonnegative predictor with reference L¹ error at most ε,
+  readable from visible marks at every sufficiently fine scale.
+  [ScoreCounts.lean](../UniversalClique/Quantitative/ScoreCounts.lean)
+  fixes the cubic packing and the energy depth in advance.
+* [ScoreGrowth.lean](../UniversalClique/Quantitative/ScoreGrowth.lean)
+  proves `score_height` using the closure lemmas in
+  [Elementary.lean](../UniversalClique/Quantitative/Elementary.lean).
+  For one absolute d, if $t,C,1/ε\le T(h)$ with $C\ge0$ and $0<ε\le1$,
+  then $n(1+D)+j_0\le T(h+d)$. Here n counts ordinary roles, D counts
+  layers of n synthetic roles and $j_0$ is the minimum precision required
+  by this construction. The extra height is independent of all four inputs.
+
+The next interface is the random injection and probe experiment. In particular,
+the predictor theorem still needs an instance of `Native` and a proof that
+the moved mixed marks can be read from the enlarged target display. The
+uniform height lemma covers the likelihood calculation alone.
+
 ## Implementation order
 
 1. Check the discrete inversion, search accounting and conditional physical
@@ -137,8 +173,9 @@ denominator. Its quantifiers allow the coefficient to depend on n.
 After fetching the pinned dependencies and Mathlib cache, run
 
 ```sh
-lake --wfail build UniversalClique.Quantitative.Physical
-for m in Rate Search Physical; do
+lake --wfail build UniversalClique.Quantitative.Physical \
+  UniversalClique.Quantitative.Array UniversalClique.Quantitative.ScoreGrowth
+for m in Rate Search Physical ArrayParameters Array Dyadic ScoreCounts Predictor Elementary ScoreGrowth; do
   LEAN_NUM_THREADS=1 lake env leanchecker --verbose "UniversalClique.Quantitative.$m" || exit 1
 done
 ```
@@ -147,10 +184,15 @@ Inspect the statement and dependencies with the following Lean file.
 
 ```lean
 import UniversalClique.Quantitative.Physical
+import UniversalClique.Quantitative.Array
+import UniversalClique.Quantitative.ScoreGrowth
 open UniversalClique.Quantitative
 #print FiniteCutoff
 #check rate_of_cutoff
 #print axioms rate_of_cutoff
+#print axioms array_obstruction
+#print axioms native_predictor
+#print axioms score_height
 ```
 
 These are targeted checks. The full repository verification script additionally

@@ -2,3 +2,5 @@ module
 
 public import UniversalClique.JointLowerBound
 public import UniversalClique.Quantitative.Physical
+public import UniversalClique.Quantitative.Array
+public import UniversalClique.Quantitative.ScoreGrowth
